@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Simulasi Perakitan Komputer, Laptop & HP — cakbudi.my.id</title>
+<meta name="description" content="Simulasi interaktif merakit komputer PC, laptop, dan HP: pasang komponen langkah demi langkah, materi, tantangan troubleshooting, kuis dan sertifikat.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#07111f;color:#e8f1ff}
+a{color:#38bdf8}header{position:sticky;top:0;z-index:30;background:rgba(7,17,31,.95);backdrop-filter:blur(10px);border-bottom:1px solid #1e3a5f}
+.nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;padding:13px 20px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:21px}.logo span{color:#f97316}.menu{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.menu button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#12325a;color:#fff;cursor:pointer;font-weight:700;font-size:14px}
+.menu button:hover,.btn:hover{background:#1d4e89}.btn.orange{background:#f97316}.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn:disabled{opacity:.45;cursor:not-allowed}
+.lang{display:flex;background:#0a1830;border:1px solid #2b4c78;border-radius:10px;overflow:hidden}.lang button{background:transparent;border-radius:0;padding:9px 12px}.lang button.on{background:#f97316}
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}.view{display:none}.view.active{display:block}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:stretch}
+.card{background:linear-gradient(145deg,#0d213d,#0a1830);border:1px solid #1e3a5f;border-radius:20px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.06;margin:10px 0}h1 .o{color:#f97316}h2{margin-top:0}.muted{color:#a9bedd;line-height:1.65}
+.badge{display:inline-block;background:#12325a;color:#7dd3fc;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.grid .card{padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.stat{background:#0a1830;border:1px solid #1e3a5f;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:26px;color:#f97316;display:block}
+.devtabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.devtabs button{flex:1;min-width:170px;padding:16px;border-radius:16px;border:2px solid #1e3a5f;background:#0d213d;color:#fff;cursor:pointer;font-weight:800;font-size:16px;text-align:left}
+.devtabs button small{display:block;color:#a9bedd;font-weight:600;margin-top:4px}.devtabs button.on{border-color:#f97316;background:linear-gradient(145deg,#173763,#0d213d)}
+.sim{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 25%,#1a4a7d,#07111f 75%);border:1px solid #2b4c78;min-height:480px}
+.stage svg{width:100%;height:480px;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
+.pill{background:rgba(4,12,24,.78);border:1px solid #2b4c78;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px}.pill b{color:#f97316}
+.progress{height:12px;background:#0a1830;border:1px solid #2b4c78;border-radius:999px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f97316,#22c55e);transition:width .5s}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+.part{background:#0d213d;border:2px solid #2b4c78;border-radius:14px;padding:10px 8px;text-align:center;cursor:grab;transition:.18s;user-select:none}
+.part:hover{border-color:#f97316;transform:translateY(-3px)}.part svg{width:64px;height:48px}.part div{font-weight:800;font-size:13px;line-height:1.25}
+.part.done{opacity:.32;cursor:default;transform:none;border-color:#16a34a}.part.sel{border-color:#22c55e;background:#123a2a}
+.part.shake{animation:shake .4s}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slotpop{animation:pop .55s;transform-origin:center;transform-box:fill-box}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.feedback{border-radius:14px;padding:14px 16px;margin-top:14px;line-height:1.55;display:none}.feedback.ok{display:block;background:#0c2b1a;border:1px solid #16a34a}.feedback.bad{display:block;background:#33131a;border:1px solid #dc2626}.feedback.info{display:block;background:#0d2a4a;border:1px solid #2563eb}
+.stepbox{background:#0a1830;border:1px solid #2b4c78;border-radius:14px;padding:16px}.stepbox h3{margin:4px 0 8px}
+.choices{display:grid;gap:10px;margin-top:12px}.choice{text-align:left;background:#0d213d;border:2px solid #2b4c78;color:#fff;border-radius:12px;padding:13px 15px;cursor:pointer;font-weight:650;line-height:1.45}
+.choice:hover{border-color:#f97316}.choice.right{border-color:#16a34a;background:#0c2b1a}.choice.wrong{border-color:#dc2626;background:#33131a}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4c78;background:#07111f;color:#fff;margin:6px 0 12px;font-size:15px}
+label{font-weight:700;font-size:14px}
+.cert{border:3px double #f97316;border-radius:18px;padding:30px;text-align:center;background:linear-gradient(160deg,#0d213d,#07111f)}
+.cert .code{font-size:24px;font-weight:900;letter-spacing:2px;color:#f97316}
+.floaty{animation:floaty 3.2s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+footer{border-top:1px solid #1e3a5f;padding:22px 20px;text-align:center;color:#a9bedd}
+@media(max-width:900px){.hero,.sim{grid-template-columns:1fr}.stage svg{height:400px}.stage{min-height:400px}}
+</style></head><body>
+<header><div class="nav"><div class="logo">LAB <span>PERAKITAN</span></div>
+<nav class="menu">
+<button onclick="show('beranda')" data-t="home"></button>
+<button onclick="show('simulasi')" data-t="sim"></button>
+<button onclick="show('materi')" data-t="mat"></button>
+<button onclick="show('tantangan')" data-t="chal"></button>
+<button onclick="show('kuis')" data-t="quiz"></button>
+<span class="lang"><button id="langId" class="on" onclick="setLang('id')">Indonesia</button><button id="langEn" onclick="setLang('en')">English</button></span>
+</nav></div></header>
+<main>
+<section id="beranda" class="view active"><div class="hero">
+<div class="card"><span class="badge" data-t="badge"></span>
+<h1 id="heroTitle"></h1><p class="muted" data-t="heroSub"></p>
+<div class="row"><button class="btn orange" onclick="show('simulasi')" data-t="start"></button>
+<button class="btn" onclick="show('materi')" data-t="seeMat"></button></div>
+<div class="stats"><div class="stat"><b>3</b><span data-t="stDev"></span></div>
+<div class="stat"><b>26</b><span data-t="stStep"></span></div>
+<div class="stat"><b>10</b><span data-t="stQuiz"></span></div></div></div>
+<div class="card" id="heroArt" style="padding:10px"></div>
+</div><div class="grid" style="margin-top:20px" id="homeCards"></div></section>
+
+<section id="simulasi" class="view">
+<h2 data-t="simTitle"></h2><p class="muted" data-t="simSub"></p>
+<div class="devtabs" id="devTabs"></div>
+<div class="sim">
+<div class="stage" id="stageBox"><div class="hud"><span class="pill" id="hudStep"></span><span class="pill" id="hudScore"></span><span class="pill" id="hudTime"></span></div>
+<div id="stageSvg"></div></div>
+<div>
+<div class="stepbox"><span class="badge" id="stepBadge"></span><h3 id="stepTitle"></h3><p class="muted" id="stepDesc" style="margin:0"></p>
+<div class="progress"><i id="progBar"></i></div>
+<div class="row"><button class="btn" onclick="useHint()" data-t="hint"></button>
+<button class="btn" onclick="resetSim()" data-t="reset"></button></div>
+<div class="feedback" id="simFb"></div></div>
+<h3 style="margin:18px 0 4px" data-t="trayTitle"></h3><p class="muted" style="margin:0" data-t="traySub"></p>
+<div class="tray" id="tray"></div>
+</div></div></section>
+
+<section id="materi" class="view"><h2 data-t="matTitle"></h2><p class="muted" data-t="matSub"></p>
+<div class="grid" id="matGrid"></div>
+<div class="card" id="matDetail" style="margin-top:18px;display:none"></div></section>
+
+<section id="tantangan" class="view"><h2 data-t="chalTitle"></h2><p class="muted" data-t="chalSub"></p>
+<div class="grid" id="chalGrid"></div><div class="card" id="chalStage" style="margin-top:18px;display:none"></div></section>
+
+<section id="kuis" class="view"><h2 data-t="quizTitle"></h2><p class="muted" data-t="quizSub"></p>
+<div class="card" id="quizBox"></div>
+<div class="card" id="certBox" style="margin-top:18px;display:none"></div></section>
+</main>
+<footer>Budi Santosa, S.T. — Guru Informatika SMK Negeri 12 Surabaya • <span data-t="foot"></span> • cakbudi.my.id</footer>
+<script>
+let LANG=localStorage.getItem('labRakitLang')||'id';
+const T={
+home:{id:'Beranda',en:'Home'},sim:{id:'Simulasi Rakit',en:'Assembly Sim'},mat:{id:'Materi',en:'Materials'},chal:{id:'Tantangan',en:'Challenges'},quiz:{id:'Kuis',en:'Quiz'},
+badge:{id:'LAB VIRTUAL PERAKITAN',en:'VIRTUAL ASSEMBLY LAB'},
+heroSub:{id:'Rakit komputer PC, laptop, dan HP langkah demi langkah seperti teknisi sungguhan. Pilih komponen yang benar, pasang di urutan yang tepat, kumpulkan skor, lalu uji kemampuanmu di tantangan dan kuis.',en:'Assemble a desktop PC, a laptop, and a phone step by step like a real technician. Pick the right component, install it in the correct order, earn your score, then test yourself in challenges and a quiz.'},
+start:{id:'▶ Mulai Merakit',en:'▶ Start Assembling'},seeMat:{id:'Lihat Materi',en:'View Materials'},
+stDev:{id:'Perangkat',en:'Devices'},stStep:{id:'Langkah Rakit',en:'Assembly Steps'},stQuiz:{id:'Soal Kuis',en:'Quiz Questions'},
+simTitle:{id:'Simulasi Perakitan Interaktif',en:'Interactive Assembly Simulation'},
+simSub:{id:'Pilih perangkat, baca tugasnya, lalu klik komponen yang tepat di rak komponen — atau seret komponen ke panggung. Urutan yang benar membuat perangkat menyala sempurna!',en:'Choose a device, read the task, then click the correct component in the tray — or drag it onto the stage. The right order makes the device boot perfectly!'},
+hint:{id:'💡 Petunjuk (−2)',en:'💡 Hint (−2)'},reset:{id:'↺ Ulangi',en:'↺ Restart'},
+trayTitle:{id:'Rak Komponen',en:'Component Tray'},traySub:{id:'Klik komponen untuk memasangnya. Salah pilih mengurangi skor 5 poin.',en:'Click a component to install it. A wrong pick costs 5 points.'},
+matTitle:{id:'Materi Perakitan',en:'Assembly Materials'},matSub:{id:'Klik kartu untuk membaca materi lengkapnya sebelum praktik.',en:'Click a card to read the full material before practicing.'},
+chalTitle:{id:'Tantangan Teknisi',en:'Technician Challenges'},chalSub:{id:'Kasus dunia nyata: perangkat bermasalah setelah dirakit. Temukan penyebab dan solusinya!',en:'Real-world cases: a device misbehaves after assembly. Find the cause and the fix!'},
+quizTitle:{id:'Kuis Perakitan',en:'Assembly Quiz'},quizSub:{id:'10 soal pilihan ganda. Nilai minimal 70 untuk mendapatkan sertifikat.',en:'10 multiple-choice questions. Score at least 70 to earn a certificate.'},
+foot:{id:'Untuk Siswa SMK',en:'For Vocational Students'},
+step:{id:'Langkah',en:'Step'},of:{id:'dari',en:'of'},score:{id:'Skor',en:'Score'},time:{id:'Waktu',en:'Time'},
+wrong:{id:'Belum tepat! Komponen itu belum waktunya dipasang. Baca lagi tugasnya, lalu coba komponen lain. (−5)',en:'Not yet! That component is not installed at this stage. Re-read the task and try another component. (−5)'},
+done:{id:'SELESAI',en:'DONE'},finishTitle:{id:'Perakitan Selesai!',en:'Assembly Complete!'},
+again:{id:'Rakit Lagi',en:'Assemble Again'},nextDev:{id:'Perangkat Berikutnya →',en:'Next Device →'},
+readMat:{id:'Baca Materi',en:'Read Material'},startChal:{id:'▶ Mulai Tantangan',en:'▶ Start Challenge'},
+correct:{id:'Benar!',en:'Correct!'},notQuite:{id:'Kurang tepat.',en:'Not quite.'},
+quizDone:{id:'Kuis Selesai',en:'Quiz Finished'},yourScore:{id:'Nilaimu',en:'Your score'},
+nameLabel:{id:'Nama lengkap untuk sertifikat',en:'Full name for the certificate'},namePh:{id:'Tulis nama lengkapmu',en:'Type your full name'},
+makeCert:{id:'Buat Sertifikat',en:'Create Certificate'},retryQuiz:{id:'Ulangi Kuis',en:'Retry Quiz'},
+certTitle:{id:'SERTIFIKAT KELULUSAN',en:'CERTIFICATE OF COMPLETION'},
+certBody:{id:'telah menyelesaikan Lab Simulasi Perakitan Komputer, Laptop & HP dengan nilai',en:'has completed the Computer, Laptop & Phone Assembly Simulation Lab with a score of'},
+certCode:{id:'Kode Sertifikat',en:'Certificate Code'},print:{id:'🖨 Cetak / Simpan PDF',en:'🖨 Print / Save PDF'},
+needName:{id:'Isi nama lengkap dulu ya.',en:'Please enter your full name first.'},
+failQuiz:{id:'Nilai belum mencapai 70. Pelajari lagi materinya, lalu coba lagi ya!',en:'Your score is below 70. Review the materials and try again!'}
+};
+const t=k=>T[k][LANG];
+
+/* icon: jenis gambar, x/y/w/h: posisi slot di panggung (viewBox 640x480) */
+const DEVICES=[
+{id:'pc',icon:'pc',name:{id:'Komputer PC',en:'Desktop PC'},sub:{id:'Rakit PC dari nol sampai POST',en:'Build a PC from scratch to POST'},
+ steps:[
+ {icon:'psu',x:70,y:330,w:150,h:95,name:{id:'Casing + Power Supply',en:'Case + Power Supply'},task:{id:'Siapkan rumahnya dulu: pasang power supply (PSU) ke casing dan kencangkan 4 bautnya.',en:'Prepare the home first: mount the power supply (PSU) into the case and tighten its 4 screws.'},why:{id:'PSU terpasang kokoh, kipas menghadap ventilasi. Fondasi rakitan siap!',en:'PSU mounted firmly, fan facing the vent. The foundation is ready!'},hint:{id:'Komponen yang mengubah listrik PLN menjadi daya untuk semua komponen.',en:'The component that converts wall power for every part.'}},
+ {icon:'board',x:250,y:80,w:300,h:300,name:{id:'Motherboard + Standoff',en:'Motherboard + Standoffs'},task:{id:'Pasang standoff kuningan sesuai lubang, lalu letakkan motherboard dan baut menyilang jangan terlalu kencang.',en:'Install brass standoffs to match the holes, then place the motherboard and screw crosswise, not too tight.'},why:{id:'Motherboard terpasang tanpa menyentuh casing — aman dari korsleting.',en:'Motherboard mounted without touching the case — safe from short circuits.'},hint:{id:'Papan sirkuit utama tempat semua komponen menancap.',en:'The main circuit board where everything plugs in.'}},
+ {icon:'cpu',x:330,y:130,w:90,h:90,name:{id:'Prosesor (CPU)',en:'Processor (CPU)'},task:{id:'Buka tuas soket, sejajarkan tanda segitiga CPU dengan soket, letakkan tanpa ditekan, lalu kunci tuasnya.',en:'Open the socket lever, align the CPU triangle mark with the socket, drop it in without force, then lock the lever.'},why:{id:'CPU duduk sempurna. Ingat: CPU tidak pernah dipaksa masuk!',en:'CPU seated perfectly. Remember: a CPU is never forced in!'},hint:{id:'Otak komputer, ada tanda segitiga di sudutnya.',en:'The computer brain, with a triangle mark on its corner.'}},
+ {icon:'cooler',x:315,y:115,w:120,h:120,name:{id:'Pasta Termal + Heatsink',en:'Thermal Paste + Heatsink'},task:{id:'Oleskan pasta termal sebesar biji kacang di tengah CPU, pasang heatsink kipas, kencangkan menyilang, colok kabel CPU_FAN.',en:'Apply a pea-sized dot of thermal paste on the CPU, mount the heatsink fan, tighten crosswise, plug in CPU_FAN.'},why:{id:'Panas CPU akan terbuang dengan baik. Kabel kipas jangan sampai lupa!',en:'CPU heat will dissipate well. Never forget the fan cable!'},hint:{id:'Pendingin ber-sirip aluminium dengan kipas di atasnya.',en:'The finned aluminium cooler with a fan on top.'}},
+ {icon:'ram',x:470,y:120,w:36,h:170,name:{id:'RAM DDR',en:'DDR RAM'},task:{id:'Buka klip slot RAM, sejajarkan takik (notch) RAM dengan slot, tekan kedua ujung sampai klip mengunci bunyi klik.',en:'Open the RAM slot clips, align the notch, press both ends until the clips click shut.'},why:{id:'RAM terdeteksi penuh. Kurang menekan RAM adalah penyebab PC tidak tampil paling sering!',en:'RAM fully detected. Under-seated RAM is the most common no-display cause!'},hint:{id:'Keping memori panjang dengan takik di bagian bawah.',en:'The long memory stick with a notch at the bottom.'}},
+ {icon:'ssd',x:330,y:290,w:130,h:36,name:{id:'SSD NVMe M.2',en:'M.2 NVMe SSD'},task:{id:'Selipkan SSD M.2 miring 30 derajat ke slotnya, tekan turun, lalu kunci dengan satu baut kecil.',en:'Slide the M.2 SSD into its slot at 30 degrees, press down, lock with one small screw.'},why:{id:'Penyimpanan super cepat terpasang. Sistem operasi akan booting dalam hitungan detik.',en:'Blazing-fast storage installed. The OS will boot in seconds.'},hint:{id:'Keping penyimpanan kecil seukuran permen karet.',en:'The small storage stick, gum-sized.'}},
+ {icon:'gpu',x:270,y:345,w:280,h:60,name:{id:'Kartu Grafis (GPU)',en:'Graphics Card (GPU)'},task:{id:'Lepas penutup slot belakang, tancapkan GPU ke slot PCIe x16 sampai klip mengunci, baut bracket-nya.',en:'Remove the rear slot covers, seat the GPU into the PCIe x16 slot until it clicks, screw the bracket.'},why:{id:'GPU terpasang. Monitor nanti dicolok ke GPU, bukan ke motherboard!',en:'GPU installed. The monitor plugs into the GPU, not the motherboard!'},hint:{id:'Kartu besar berkipas untuk tampilan dan gaming.',en:'The big fan card for display and gaming.'}},
+ {icon:'cable',x:90,y:120,w:120,h:150,name:{id:'Kabel Front Panel',en:'Front Panel Cables'},task:{id:'Colok kabel Power SW, Reset SW, HDD LED, dan Power LED sesuai diagram di motherboard. Perhatikan kutub + dan − untuk LED.',en:'Plug Power SW, Reset SW, HDD LED, and Power LED per the motherboard diagram. Mind + and − for LEDs.'},why:{id:'Tombol power casing sekarang terhubung. Salah colok = PC tidak mau menyala dari tombol!',en:'The case power button is now connected. Wrong pins = the button will not start the PC!'},hint:{id:'Kabel-kabel kecil dari tombol dan lampu casing.',en:'The small cables from the case buttons and lights.'}},
+ {icon:'power',x:90,y:300,w:130,h:26,name:{id:'Kabel Daya 24-pin + CPU 8-pin',en:'24-pin + 8-pin Power Cables'},task:{id:'Colok kabel utama 24-pin ke motherboard dan kabel CPU 8-pin di pojok kiri atas sampai klip mengunci.',en:'Plug the 24-pin main cable into the motherboard and the 8-pin CPU cable at the top-left until clips lock.'},why:{id:'Daya mengalir ke semua komponen. Lupa kabel CPU 8-pin membuat kipas berputar tapi layar gelap.',en:'Power flows everywhere. Forgetting the 8-pin CPU cable spins fans but leaves a dark screen.'},hint:{id:'Kabel daya paling besar dari PSU.',en:'The biggest power cable from the PSU.'}},
+ {icon:'test',x:430,y:60,w:120,h:60,name:{id:'Tutup Casing + Uji POST',en:'Close Case + POST Test'},task:{id:'Rapikan kabel, tutup panel casing, colok monitor-keyboard-listrik, lalu tekan tombol power dan amati POST.',en:'Tidy cables, close the side panel, connect monitor-keyboard-power, press power and watch the POST.'},why:{id:'🎉 PC menyala dan lolos POST! Rakit pertamamu berhasil seperti teknisi sungguhan.',en:'🎉 The PC boots and passes POST! Your first build succeeded like a real technician.'},hint:{id:'Langkah terakhir: uji nyala pertama.',en:'The final step: first power-on test.'}}
+ ]},
+{id:'laptop',icon:'laptop',name:{id:'Laptop',en:'Laptop'},sub:{id:'Upgrade RAM, SSD & perawatan',en:'RAM/SSD upgrade & maintenance'},
+ steps:[
+ {icon:'battery',x:120,y:330,w:220,h:60,name:{id:'Lepas Baterai & Charger',en:'Remove Battery & Charger'},task:{id:'Matikan laptop, cabut charger, lalu lepas baterai (atau cabut konektor baterai tanam) sebelum menyentuh komponen dalam.',en:'Shut down, unplug the charger, then remove the battery (or disconnect the internal battery connector) before touching internals.'},why:{id:'Aman! Tanpa daya, risiko korsleting saat upgrade jauh berkurang.',en:'Safe! With no power, short-circuit risk during upgrade drops greatly.'},hint:{id:'Selalu langkah pertama sebelum bongkar laptop.',en:'Always the first step before opening a laptop.'}},
+ {icon:'cover',x:380,y:330,w:180,h:60,name:{id:'Buka Cover Bawah',en:'Open Bottom Cover'},task:{id:'Lepas semua baut cover bawah (catat posisi baut yang beda panjang), cungkil perlahan dengan pry tool plastik.',en:'Remove all bottom-cover screws (note different lengths), pry gently with a plastic tool.'},why:{id:'Cover terbuka tanpa patah klip. Baut dipisah per posisi agar tidak tertukar.',en:'Cover open with no broken clips. Screws sorted by position.'},hint:{id:'Penutup plastik di bagian bawah laptop.',en:'The plastic cover on the laptop bottom.'}},
+ {icon:'ram',x:150,y:150,w:200,h:44,name:{id:'RAM SO-DIMM',en:'SO-DIMM RAM'},task:{id:'Selipkan RAM laptop miring 45 derajat ke slot SO-DIMM, lalu tekan turun sampai kedua klip samping mengunci.',en:'Slide the laptop RAM into the SO-DIMM slot at 45 degrees, press down until both side clips lock.'},why:{id:'RAM laptop terpasang miring-then-tekan — beda dengan RAM PC yang ditekan lurus.',en:'Laptop RAM goes in angled-then-press — unlike desktop RAM pressed straight.'},hint:{id:'Keping memori versi pendek untuk laptop.',en:'The short memory stick for laptops.'}},
+ {icon:'ssd',x:150,y:220,w:170,h:40,name:{id:'SSD M.2 / SATA',en:'M.2 / SATA SSD'},task:{id:'Pasang SSD ke slot M.2 atau bracket SATA 2,5 inci, kencangkan bautnya, pastikan konektor masuk penuh.',en:'Install the SSD into the M.2 slot or 2.5-inch SATA bracket, tighten the screw, seat the connector fully.'},why:{id:'Laptop lama terasa baru lagi dengan SSD. Upgrade paling terasa manfaatnya!',en:'An old laptop feels new again with an SSD. The most impactful upgrade!'},hint:{id:'Penyimpanan cepat pengganti hard disk.',en:'Fast storage replacing the hard disk.'}},
+ {icon:'wifi',x:420,y:150,w:90,h:70,name:{id:'Kartu Wi-Fi + Antena',en:'Wi-Fi Card + Antennas'},task:{id:'Pasang kartu Wi-Fi ke slotnya, tekan konektor antena MAIN (hitam) dan AUX (putih) sampai bunyi klik pelan.',en:'Seat the Wi-Fi card, press the MAIN (black) and AUX (white) antenna connectors until they softly click.'},why:{id:'Antena terpasang benar. Tertukar MAIN/AUX membuat sinyal Wi-Fi lemah.',en:'Antennas fitted correctly. Swapped MAIN/AUX weakens Wi-Fi signal.'},hint:{id:'Kartu kecil dengan dua kabel antena mungil.',en:'The small card with two tiny antenna wires.'}},
+ {icon:'fan',x:400,y:240,w:130,h:90,name:{id:'Bersihkan Kipas + Pasta Baru',en:'Clean Fan + New Paste'},task:{id:'Tahan baling kipas, semprot debu keluar, ganti pasta termal CPU/GPU yang sudah kering dengan yang baru tipis merata.',en:'Hold the fan blades, blow dust out, replace dried CPU/GPU thermal paste with a thin even layer.'},why:{id:'Suhu turun, laptop tidak lagi berisik dan throttling. Perawatan tahunan yang wajib!',en:'Temperatures drop, no more noise and throttling. Essential yearly maintenance!'},hint:{id:'Pendingin laptop yang sering penuh debu.',en:'The laptop cooler that often clogs with dust.'}},
+ {icon:'battery',x:120,y:330,w:220,h:60,name:{id:'Pasang Kembali Baterai',en:'Reconnect Battery'},task:{id:'Setelah semua komponen terpasang, sambungkan kembali konektor baterai dengan hati-hati sampai rapat.',en:'After all parts are in, reconnect the battery connector carefully until snug.'},why:{id:'Daya kembali tersambung — dilakukan paling akhir, kebalikan dari saat membongkar.',en:'Power reconnected — done last, the reverse of disassembly.'},hint:{id:'Kebalikan langkah pertama.',en:'The reverse of the first step.'}},
+ {icon:'test',x:250,y:60,w:160,h:60,name:{id:'Tutup & Uji Nyalakan',en:'Close & Power Test'},task:{id:'Pasang cover dan semua baut, nyalakan laptop, cek RAM & SSD terbaca di BIOS/Task Manager, tes Wi-Fi.',en:'Refit cover and screws, power on, verify RAM & SSD in BIOS/Task Manager, test Wi-Fi.'},why:{id:'🎉 Laptop menyala, RAM dan SSD terbaca penuh. Upgrade berhasil!',en:'🎉 Laptop boots, RAM and SSD fully detected. Upgrade successful!'},hint:{id:'Uji akhir sebelum diserahkan ke pemilik.',en:'Final test before handing back to the owner.'}}
+ ]},
+{id:'hp',icon:'hp',name:{id:'HP / Smartphone',en:'Phone / Smartphone'},sub:{id:'Ganti baterai & layar HP',en:'Phone battery & screen repair'},
+ steps:[
+ {icon:'sim',x:430,y:90,w:90,h:60,name:{id:'Matikan HP + Lepas SIM Tray',en:'Power Off + Remove SIM Tray'},task:{id:'Matikan HP sepenuhnya, keluarkan SIM tray dengan pin ejector, simpan kartu SIM di tempat aman.',en:'Power the phone fully off, eject the SIM tray with the pin, keep the SIM safe.'},why:{id:'HP mati total dan SIM aman. Membongkar HP menyala bisa merusak board.',en:'Phone fully off and SIM safe. Opening a powered phone can damage the board.'},hint:{id:'Langkah pertama sebelum membongkar HP.',en:'First step before opening a phone.'}},
+ {icon:'heat',x:120,y:90,w:130,h:90,name:{id:'Panaskan & Buka Back Cover',en:'Heat & Open Back Cover'},task:{id:'Panaskan tepi back cover dengan heat gun/blower suhu rendah, selipkan pick plastik, iris lem perlahan mengelilingi tepi.',en:'Warm the back-cover edges with a low-heat gun, slide a plastic pick in, slice the adhesive slowly around.'},why:{id:'Back cover terangkat tanpa retak. Sabar adalah kunci — jangan paksa dengan obeng logam!',en:'Back cover lifted without cracking. Patience is key — never force with a metal screwdriver!'},hint:{id:'Alat pemanas untuk melunakkan lem HP.',en:'The heating tool that softens phone adhesive.'}},
+ {icon:'cable',x:300,y:120,w:110,h:60,name:{id:'Lepas Konektor Baterai',en:'Disconnect Battery Connector'},task:{id:'Buka penutup konektor (bracket), lalu cungkil konektor baterai dengan spudger plastik. Ini wajib sebelum melepas komponen lain!',en:'Remove the connector bracket, then pry the battery connector with a plastic spudger. Mandatory before removing other parts!'},why:{id:'Board bebas daya. Melepas LCD saat baterai tersambung bisa membakar backlight.',en:'Board is power-free. Removing the LCD with battery connected can burn the backlight.'},hint:{id:'Konektor pertama yang harus dilepas di dalam HP.',en:'The first connector to remove inside a phone.'}},
+ {icon:'battery',x:230,y:210,w:180,h:150,name:{id:'Ganti Baterai Baru',en:'Install New Battery'},task:{id:'Tarik strip perekat baterai lama perlahan, angkat baterai, tempel baterai baru dengan perekat baru, jangan tekuk baterai!',en:'Pull the old battery adhesive strips slowly, lift it out, stick the new battery with fresh adhesive, never bend a battery!'},why:{id:'Baterai baru terpasang rata. Baterai kembung/tertusuk berbahaya — buang ke tempat khusus.',en:'New battery sits flat. Swollen/punctured batteries are dangerous — dispose properly.'},hint:{id:'Komponen yang paling sering diganti di HP.',en:'The most commonly replaced phone part.'}},
+ {icon:'lcd',x:120,y:210,w:90,h:150,name:{id:'Pasang Layar / LCD Baru',en:'Install New Screen / LCD'},task:{id:'Sambungkan fleksibel LCD baru ke board, tekan konektor sampai rata, tes tampilan dan sentuh SEBELUM dilem permanen.',en:'Connect the new LCD flex to the board, press the connector flat, test display and touch BEFORE permanent gluing.'},why:{id:'Layar menyala dan sentuh normal. Tes dulu sebelum lem menghemat bongkar dua kali!',en:'Screen lights up and touch works. Testing before glue saves a second teardown!'},hint:{id:'Komponen tampilan yang retak saat HP jatuh.',en:'The display part that cracks when a phone drops.'}},
+ {icon:'camera',x:430,y:200,w:90,h:90,name:{id:'Pasang Kamera & Sensor',en:'Fit Camera & Sensors'},task:{id:'Pasang kembali modul kamera dan fleksibel sensor/fingerprint, pastikan lensa bersih dari debu dan sidik jari.',en:'Refit the camera module and sensor/fingerprint flex, keep the lens free of dust and fingerprints.'},why:{id:'Kamera jernih kembali. Debu di lensa membuat foto berkabut selamanya.',en:'Camera clear again. Dust on the lens fogs photos forever.'},hint:{id:'Modul kecil berlensa untuk foto.',en:'The small lens module for photos.'}},
+ {icon:'seal',x:250,y:390,w:160,h:50,name:{id:'Lem Ulang & Rapatkan',en:'Re-glue & Seal'},task:{id:'Bersihkan sisa lem lama, beri lem/perekat baru mengelilingi rangka, rapatkan back cover, jepit dengan karet gelang 30 menit.',en:'Clean old adhesive, apply fresh glue around the frame, press the back cover, clamp with rubber bands for 30 minutes.'},why:{id:'HP rapat kembali seperti semula. Ingat: ketahanan air IP rating umumnya tidak kembali seperti pabrik.',en:'Phone sealed like new. Note: factory IP water resistance usually does not return.'},hint:{id:'Perekat khusus untuk menutup HP.',en:'The special adhesive to close the phone.'}},
+ {icon:'test',x:430,y:320,w:110,h:60,name:{id:'Uji Fungsi Lengkap',en:'Full Function Test'},task:{id:'Nyalakan HP, tes layar, sentuh, kamera, speaker, mic, sinyal, Wi-Fi, dan pengisian daya sampai penuh.',en:'Power on, test screen, touch, camera, speaker, mic, signal, Wi-Fi, and charging to full.'},why:{id:'🎉 Semua fungsi normal! HP siap diserahkan kembali ke pemiliknya.',en:'🎉 All functions normal! The phone is ready to return to its owner.'},hint:{id:'Pemeriksaan terakhir sebelum selesai.',en:'The final check before finishing.'}}
+ ]}
+];
+
+const MATERI=[
+{icon:'shield',cat:{id:'Keselamatan',en:'Safety'},title:{id:'Keselamatan & Anti-Statis (ESD)',en:'Safety & Anti-Static (ESD)'},
+ desc:{id:'Listrik statis tubuh bisa merusak chip tanpa terasa. Kenali cara kerja aman sebelum menyentuh komponen.',en:'Body static can damage chips invisibly. Learn safe working habits before touching components.'},
+ body:{id:'1) Matikan dan cabut semua daya (charger, baterai). 2) Sentuh bagian logam casing/PSU yang terhubung ke ground untuk membuang muatan statis, atau pakai gelang anti-statis. 3) Pegang komponen di tepinya, jangan sentuh pin/kontak emas. 4) Kerja di meja bersih non-karpet, jauhkan cairan. 5) Baterai lithium kembung jangan ditusuk/ditekuk — berbahaya. 6) Catat dan pisahkan baut per posisi; baut kepanjangan bisa menembus board.',en:'1) Power off and disconnect all power (charger, battery). 2) Touch grounded metal of the case/PSU to discharge static, or wear an anti-static wrist strap. 3) Hold components by their edges, never touch pins/gold contacts. 4) Work on a clean non-carpet desk, keep liquids away. 5) Never puncture/bend a swollen lithium battery — dangerous. 6) Sort screws by position; an over-long screw can pierce the board.'}},
+{icon:'tools',cat:{id:'Persiapan',en:'Preparation'},title:{id:'Alat-Alat Teknisi',en:'Technician Tools'},
+ desc:{id:'Obeng presisi, pinset, spudger, pry tool, heat gun, pasta termal, dan wadah baut magnetik.',en:'Precision screwdrivers, tweezers, spudger, pry tools, heat gun, thermal paste, and a magnetic screw tray.'},
+ body:{id:'PC: obeng Phillips PH2, cable ties, pasta termal. Laptop: obeng presisi PH0/PH00 dan Torx T5, pry tool plastik, blower debu. HP: pin ejector SIM, heat gun/blower, pick plastik tipis, spudger, pinset, lem LCD (B-7000) atau perekat rangka, karet gelang penjepit. Aturan emas: alat plastik untuk konektor dan casing — obeng logam hanya untuk baut. Wadah baut magnetik mencegah baut hilang dan korslet karena baut tertinggal di dalam casing.',en:'PC: PH2 Phillips screwdriver, cable ties, thermal paste. Laptop: PH0/PH00 and Torx T5 precision drivers, plastic pry tool, dust blower. Phone: SIM ejector pin, heat gun, thin plastic picks, spudger, tweezers, LCD glue (B-7000) or frame adhesive, rubber-band clamps. Golden rule: plastic tools for connectors and cases — metal drivers only for screws. A magnetic tray prevents lost screws and shorts from screws left inside.'}},
+{icon:'board',cat:{id:'Kompatibilitas',en:'Compatibility'},title:{id:'Kompatibilitas Komponen PC',en:'PC Component Compatibility'},
+ desc:{id:'Soket CPU, generasi RAM, daya PSU, dan ukuran casing harus cocok sebelum membeli.',en:'CPU socket, RAM generation, PSU wattage, and case size must match before buying.'},
+ body:{id:'CPU harus cocok dengan soket motherboard (mis. AM5, LGA1700) dan chipset-nya. RAM mengikuti motherboard: DDR4 tidak bisa masuk slot DDR5 (takik berbeda). PSU hitung kebutuhan: CPU + GPU + 100W cadangan, pilih merek terpercaya bersertifikat 80 Plus. GPU besar butuh casing cukup panjang dan kabel daya PCIe. SSD NVMe butuh slot M.2 NVMe (bukan SATA). Selalu cek daftar dukungan CPU/RAM (QVL) di situs motherboard sebelum rakit.',en:'The CPU must match the motherboard socket (e.g. AM5, LGA1700) and chipset. RAM follows the board: DDR4 cannot fit a DDR5 slot (different notch). Size the PSU: CPU + GPU + 100W headroom, choose a trusted 80 Plus brand. Big GPUs need case length clearance and PCIe power cables. NVMe SSDs need an M.2 NVMe slot (not SATA). Always check the motherboard CPU/RAM support list (QVL) before building.'}},
+{icon:'cpu',cat:{id:'Urutan Rakit',en:'Build Order'},title:{id:'Urutan Merakit PC yang Benar',en:'Correct PC Build Order'},
+ desc:{id:'PSU → motherboard → CPU → pendingin → RAM → SSD → GPU → kabel → uji POST.',en:'PSU → motherboard → CPU → cooler → RAM → SSD → GPU → cables → POST test.'},
+ body:{id:'Urutan aman: pasang PSU di casing, standoff, motherboard, CPU (sejajarkan segitiga, tanpa paksa), pasta + heatsink (kencangkan menyilang), RAM sampai klik, SSD M.2, GPU di PCIe x16, kabel front panel sesuai diagram, kabel daya 24-pin + CPU 8-pin, rapikan kabel agar aliran udara lancar, tutup casing, uji POST. Tips teknisi: tes nyala di luar casing (breadboarding) untuk build baru menghemat bongkar-pasang bila ada masalah.',en:'Safe order: PSU in case, standoffs, motherboard, CPU (align triangle, no force), paste + heatsink (cross-tighten), RAM until click, M.2 SSD, GPU in PCIe x16, front-panel cables per diagram, 24-pin + 8-pin power, tidy cables for airflow, close case, POST test. Pro tip: test-boot outside the case (breadboarding) on a new build saves rework if something is wrong.'}},
+{icon:'laptop',cat:{id:'Laptop',en:'Laptop'},title:{id:'Upgrade & Perawatan Laptop',en:'Laptop Upgrade & Maintenance'},
+ desc:{id:'Baterai dulu, cover, RAM SO-DIMM, SSD, Wi-Fi, bersihkan kipas dan ganti pasta.',en:'Battery first, cover, SO-DIMM RAM, SSD, Wi-Fi, clean the fan and repaste.'},
+ body:{id:'Selalu cabut charger dan baterai/konektor baterai lebih dulu. Baut cover bisa beda panjang — petakan posisinya. RAM laptop SO-DIMM dipasang miring 45° lalu ditekan turun. SSD adalah upgrade paling terasa untuk laptop lama. Antena Wi-Fi MAIN/AUX jangan tertukar. Bersihkan kipas sambil menahan balingnya (jangan biarkan berputar oleh blower), ganti pasta termal tiap 1–2 tahun. Terakhir sambungkan baterai, tutup, dan uji: RAM/SSD terbaca, Wi-Fi, suhu normal.',en:'Always unplug charger and battery/connector first. Cover screws may differ in length — map their positions. SO-DIMM RAM goes in at 45° then presses down. An SSD is the most noticeable upgrade for an old laptop. Do not swap Wi-Fi MAIN/AUX antennas. Clean the fan while holding its blades (never let the blower spin it), repaste every 1–2 years. Reconnect battery last, close up, and test: RAM/SSD detected, Wi-Fi, normal temperatures.'}},
+{icon:'hp',cat:{id:'HP',en:'Phone'},title:{id:'Servis HP: Baterai & Layar',en:'Phone Repair: Battery & Screen'},
+ desc:{id:'Matikan, SIM tray, panaskan lem, konektor baterai dulu, tes sebelum dilem.',en:'Power off, SIM tray, heat the glue, battery connector first, test before gluing.'},
+ body:{id:'Matikan HP, lepas SIM tray. Panaskan tepi back cover/LCD secukupnya untuk melunakkan lem, iris dengan pick plastik perlahan. Di dalam, konektor baterai WAJIB dilepas pertama dan dipasang terakhir. Baterai jangan ditekuk/ditusuk; tarik strip perekatnya perlahan. LCD baru dites tampilan + sentuh sebelum dilem permanen. Bersihkan sisa lem lama sebelum lem baru. Setelah servis, IP rating tahan air umumnya tidak kembali seperti pabrik — sampaikan ke pemilik. Uji lengkap: layar, sentuh, kamera, speaker, mic, sinyal, Wi-Fi, charging.',en:'Power off, remove SIM tray. Warm the back cover/LCD edges just enough to soften glue, slice slowly with a plastic pick. Inside, the battery connector MUST come off first and go back last. Never bend/puncture the battery; pull its adhesive strips slowly. Test a new LCD (display + touch) before permanent glue. Clean old adhesive before new glue. After repair, factory IP water resistance usually does not return — tell the owner. Full test: screen, touch, camera, speaker, mic, signal, Wi-Fi, charging.'}},
+{icon:'test',cat:{id:'Troubleshooting',en:'Troubleshooting'},title:{id:'PC Tidak Tampil? Cek Berurutan',en:'No Display? Check in Order'},
+ desc:{id:'Kipas berputar tapi layar gelap: RAM, kabel CPU 8-pin, monitor di GPU, front panel.',en:'Fans spin but screen dark: RAM, 8-pin CPU cable, monitor on GPU, front panel.'},
+ body:{id:'Urutan cek paling sering berhasil: 1) Monitor dicolok ke GPU (bukan motherboard) dan input yang benar. 2) RAM ditekan sampai klik, coba satu keping di slot A2. 3) Kabel CPU 8-pin dan 24-pin terkunci. 4) Kabel front panel Power SW di pin yang benar. 5) Lepas GPU, tes pakai grafis onboard bila ada. 6) Clear CMOS. 7) Breadboard di luar casing untuk menyingkirkan korslet standoff. Dengar bunyi beep/lihat LED debug (CPU-DRAM-VGA-BOOT) di motherboard sebagai petunjuk.',en:'Most successful check order: 1) Monitor plugged into GPU (not motherboard), correct input. 2) RAM clicked in, try one stick in slot A2. 3) 8-pin CPU and 24-pin cables locked. 4) Front-panel Power SW on correct pins. 5) Remove GPU, test onboard graphics if available. 6) Clear CMOS. 7) Breadboard outside the case to rule out standoff shorts. Listen for beeps / read debug LEDs (CPU-DRAM-VGA-BOOT) as clues.'}},
+{icon:'shield',cat:{id:'Garansi',en:'Warranty'},title:{id:'Garansi, Segel & Kejujuran Teknisi',en:'Warranty, Seals & Technician Honesty'},
+ desc:{id:'Membongkar bisa membatalkan garansi. Sampaikan risiko ke pemilik sebelum servis.',en:'Opening a device may void warranty. Tell the owner the risks before repair.'},
+ body:{id:'Perangkat bergaransi resmi sebaiknya diklaim dulu sebelum dibongkar sendiri — segel rusak bisa membatalkan garansi. Sebelum servis, sampaikan: risiko data (sarankan backup), kemungkinan IP rating hilang, part pengganti ori/OEM/aftermarket dan beda harganya, serta estimasi biaya dan waktu. Foto kondisi awal perangkat bersama pemilik. Teknisi jujur mengembalikan part lama dan memberi garansi servis tertulis. Kepercayaan pelanggan adalah modal terbesar bengkel.',en:'Officially warranted devices should be claimed first before DIY opening — a broken seal can void warranty. Before repair, explain: data risk (advise backup), possible IP-rating loss, original/OEM/aftermarket part options and price differences, plus cost and time estimates. Photograph the device initial condition with the owner. An honest technician returns old parts and gives a written repair warranty. Customer trust is a workshop greatest asset.'}}
+];
+
+const CHALLENGES=[
+{icon:'pc',title:{id:'PC Baru: Kipas Berputar, Layar Gelap',en:'New PC: Fans Spin, Screen Dark'},
+ desc:{id:'Baru selesai rakit, tekan power: kipas dan lampu menyala, tapi monitor tetap gelap. Apa cek pertama yang paling mungkin?',en:'Just built, press power: fans and lights on, but the monitor stays dark. What is the most likely first check?'},
+ choices:[
+  {t:{id:'Ganti motherboard dengan yang baru',en:'Replace the motherboard'},ok:false,why:{id:'Terlalu jauh. Mayoritas kasus layar gelap adalah RAM belum klik, kabel CPU 8-pin lupa, atau monitor dicolok ke motherboard padahal ada GPU.',en:'Too drastic. Most dark-screen cases are unclicked RAM, forgotten 8-pin CPU cable, or monitor on the motherboard despite a GPU.'}},
+  {t:{id:'Cek RAM klik, kabel CPU 8-pin, dan monitor colok ke GPU',en:'Check RAM click, 8-pin CPU cable, monitor on GPU'},ok:true,why:{id:'Tepat! Tiga penyebab tersering layar gelap. Urutan cek ini menyelesaikan sebagian besar kasus tanpa ganti part.',en:'Exactly! The three most common dark-screen causes. This check order solves most cases without replacing parts.'}},
+  {t:{id:'Instal ulang Windows',en:'Reinstall Windows'},ok:false,why:{id:'Windows belum berperan — layar gelap sebelum POST berarti masalah hardware/koneksi, bukan sistem operasi.',en:'Windows is not involved yet — dark before POST means hardware/connection, not the OS.'}}]},
+{icon:'laptop',title:{id:'Laptop Mati Total Setelah Upgrade RAM',en:'Laptop Dead After RAM Upgrade'},
+ desc:{id:'Selesai tambah RAM, laptop tidak mau menyala sama sekali, lampu charger pun mati. Langkah pertamamu?',en:'After adding RAM, the laptop will not power on at all, even the charger light is off. Your first move?'},
+ choices:[
+  {t:{id:'Cabut charger & baterai, lepas RAM baru, coba nyalakan dengan RAM lama',en:'Unplug charger & battery, remove new RAM, try booting with old RAM'},ok:true,why:{id:'Benar. Isolasi perubahan terakhir: bila menyala dengan RAM lama, RAM baru tidak kompatibel/rusak atau belum duduk sempurna.',en:'Right. Isolate the last change: if it boots with old RAM, the new stick is incompatible/faulty or not seated.'}},
+  {t:{id:'Tekan tombol power berulang-ulang lebih keras',en:'Press the power button harder repeatedly'},ok:false,why:{id:'Tidak menyelesaikan apa pun dan bisa merusak tombol. Diagnosis harus sistematis, bukan dengan tenaga.',en:'Solves nothing and may break the button. Diagnosis must be systematic, not forceful.'}},
+  {t:{id:'Langsung ganti motherboard laptop',en:'Replace the laptop motherboard immediately'},ok:false,why:{id:'Mahal dan belum tentu perlu. Selalu uji dulu komponen yang baru diubah sebelum vonis board.',en:'Expensive and maybe unnecessary. Always test the changed component before condemning the board.'}}]},
+{icon:'hp',title:{id:'HP Setelah Ganti LCD: Layar Nyala, Sentuh Mati',en:'Phone After LCD Swap: Display On, Touch Dead'},
+ desc:{id:'LCD baru sudah dilem rapi, gambar tampil jernih, tapi sentuhan tidak merespons sama sekali. Pelajaran dan tindakanmu?',en:'New LCD already glued neatly, picture is clear, but touch does not respond at all. Your lesson and action?'},
+ choices:[
+  {t:{id:'Bongkar lagi, cek konektor fleksibel LCD/digitizer belum rapat; ke depan tes sentuh sebelum dilem',en:'Reopen, check the LCD/digitizer flex connector seating; next time test touch before gluing'},ok:true,why:{id:'Tepat. Konektor belum rapat adalah penyebab tersering. Aturan emas servis HP: tes fungsi penuh SEBELUM lem permanen.',en:'Exactly. An unseated connector is the top cause. Golden phone-repair rule: full function test BEFORE permanent glue.'}},
+  {t:{id:'Factory reset HP agar sentuh kembali',en:'Factory-reset the phone to restore touch'},ok:false,why:{id:'Sentuh mati total setelah ganti layar adalah masalah koneksi hardware, bukan software. Reset hanya menghapus data pelanggan.',en:'Dead touch after a screen swap is a hardware connection issue, not software. A reset only wipes customer data.'}},
+  {t:{id:'Biarkan saja, pelanggan bisa pakai mouse OTG',en:'Leave it, the customer can use an OTG mouse'},ok:false,why:{id:'Tidak profesional. Perangkat harus kembali berfungsi penuh seperti sebelum servis.',en:'Unprofessional. The device must return fully functional as before repair.'}}]},
+{icon:'fan',title:{id:'PC Sering Mati Sendiri Saat Gaming',en:'PC Shuts Down While Gaming'},
+ desc:{id:'PC rakitan menyala normal untuk tugas ringan, tapi mati mendadak 10 menit setelah main game. Dugaan terkuat?',en:'The built PC is fine for light tasks but dies suddenly 10 minutes into gaming. Strongest suspect?'},
+ choices:[
+  {t:{id:'Suhu CPU/GPU terlalu panas atau PSU tidak kuat',en:'CPU/GPU overheating or PSU too weak'},ok:true,why:{id:'Benar. Beban gaming menaikkan panas dan daya. Cek suhu, pasta/heatsink, aliran udara, dan kapasitas serta kualitas PSU.',en:'Right. Gaming load raises heat and power draw. Check temperatures, paste/heatsink, airflow, and PSU capacity/quality.'}},
+  {id2:1,t:{id:'RAM terlalu besar kapasitasnya',en:'RAM capacity too large'},ok:false,why:{id:'RAM besar tidak membuat PC mati saat beban. Fokus ke panas dan daya.',en:'Large RAM does not kill a PC under load. Focus on heat and power.'}},
+  {t:{id:'Casing kurang RGB',en:'Not enough RGB in the case'},ok:false,why:{id:'RGB tidak berpengaruh ke stabilitas. Yang penting suhu dan daya.',en:'RGB does not affect stability. Heat and power matter.'}}]}
+];
+
+const QUIZ=[
+{q:{id:'Sebelum membongkar laptop/HP, langkah pertama yang wajib adalah…',en:'Before opening a laptop/phone, the mandatory first step is…'},
+ a:[{id:'Memotret perangkat',en:'Photograph the device'},{id:'Mematikan dan melepas semua daya (charger & baterai)',en:'Power off and disconnect all power (charger & battery)'},{id:'Menyiapkan lem baru',en:'Prepare new glue'}],ok:1},
+{q:{id:'Tanda segitiga pada CPU berfungsi untuk…',en:'The triangle mark on a CPU is for…'},
+ a:[{id:'Hiasan pabrik',en:'Factory decoration'},{id:'Menunjukkan arah pemasangan yang benar ke soket',en:'Showing the correct orientation into the socket'},{id:'Penanda CPU rusak',en:'Marking a damaged CPU'}],ok:1},
+{q:{id:'RAM PC tidak bisa masuk slot karena takiknya tidak sejajar. Artinya…',en:'Desktop RAM will not fit because its notch does not align. That means…'},
+ a:[{id:'RAM harus dipaksa lebih keras',en:'Force the RAM harder'},{id:'Generasi RAM tidak cocok dengan slot (mis. DDR4 vs DDR5)',en:'RAM generation does not match the slot (e.g. DDR4 vs DDR5)'},{id:'Slot RAM rusak permanen',en:'The RAM slot is permanently broken'}],ok:1},
+{q:{id:'Kabel daya yang sering terlupa dan membuat layar gelap padahal kipas berputar adalah…',en:'The often-forgotten power cable causing a dark screen while fans spin is…'},
+ a:[{id:'Kabel SATA',en:'SATA cable'},{id:'Kabel CPU 8-pin',en:'8-pin CPU cable'},{id:'Kabel audio front panel',en:'Front-panel audio cable'}],ok:1},
+{q:{id:'Cara memasang RAM laptop SO-DIMM yang benar…',en:'The correct way to install laptop SO-DIMM RAM…'},
+ a:[{id:'Ditekan lurus ke bawah seperti PC',en:'Press straight down like a desktop'},{id:'Diselipkan miring 45° lalu ditekan turun sampai klip mengunci',en:'Slide in at 45° then press down until clips lock'},{id:'Dilem agar tidak lepas',en:'Glue it so it stays'}],ok:1},
+{q:{id:'Di dalam HP, konektor yang wajib dilepas pertama dan dipasang terakhir adalah…',en:'Inside a phone, the connector that must come off first and go back last is…'},
+ a:[{id:'Konektor kamera',en:'Camera connector'},{id:'Konektor baterai',en:'Battery connector'},{id:'Konektor speaker',en:'Speaker connector'}],ok:1},
+{q:{id:'Setelah ganti LCD HP, sebelum dilem permanen teknisi wajib…',en:'After a phone LCD swap, before permanent gluing a technician must…'},
+ a:[{id:'Menguji tampilan dan sentuh layar',en:'Test display and touch'},{id:'Mengecas sampai 100%',en:'Charge to 100%'},{id:'Factory reset',en:'Factory reset'}],ok:0},
+{q:{id:'Standoff kuningan di casing PC berfungsi untuk…',en:'Brass standoffs in a PC case serve to…'},
+ a:[{id:'Hiasan casing',en:'Case decoration'},{id:'Menjaga motherboard tidak menyentuh casing (anti korslet)',en:'Keep the motherboard off the case (anti-short)'},{id:'Menambah kecepatan RAM',en:'Increase RAM speed'}],ok:1},
+{q:{id:'Pasta termal yang benar adalah…',en:'Correct thermal paste application is…'},
+ a:[{id:'Sebanyak mungkin sampai luber',en:'As much as possible until it overflows'},{id:'Tipis merata, kira-kira sebesar biji kacang untuk CPU PC',en:'Thin and even, about pea-sized for a desktop CPU'},{id:'Tidak perlu pasta sama sekali',en:'No paste needed at all'}],ok:1},
+{q:{id:'Monitor tidak tampil padahal PC ada GPU-nya. Cek pertama…',en:'No display though the PC has a GPU. First check…'},
+ a:[{id:'Kabel monitor dicolok ke GPU, bukan motherboard',en:'Monitor cable plugged into the GPU, not the motherboard'},{id:'Ganti casing',en:'Replace the case'},{id:'Tambah RAM',en:'Add more RAM'}],ok:0}
+];
+
+function iconSvg(type,w,h){
+ w=w||64;h=h||48;const c={o:'#f97316',b:'#38bdf8',g:'#22c55e',y:'#facc15',r:'#ef4444',s:'#94a3b8',d:'#1e3a5f'};
+ const P={
+ psu:`<rect x="8" y="8" width="48" height="32" rx="4" fill="${c.d}" stroke="${c.s}"/><circle cx="26" cy="24" r="10" fill="none" stroke="${c.b}" stroke-width="3"/><path d="M26 14v20M16 24h20" stroke="${c.b}"/><rect x="44" y="16" width="8" height="16" fill="${c.y}"/>`,
+ board:`<rect x="6" y="4" width="52" height="40" rx="3" fill="#14532d" stroke="${c.g}"/><rect x="14" y="12" width="16" height="16" fill="${c.s}"/><path d="M38 10v28M46 10v28" stroke="${c.y}" stroke-width="3"/><circle cx="18" cy="36" r="3" fill="${c.b}"/><circle cx="28" cy="36" r="3" fill="${c.o}"/>`,
+ cpu:`<rect x="14" y="6" width="36" height="36" rx="3" fill="#334155" stroke="${c.s}"/><rect x="22" y="14" width="20" height="20" fill="${c.b}"/><path d="M14 42l7-7h-7z" fill="${c.y}"/><path d="M18 6v-3M28 6v-3M38 6v-3M46 6v-3M18 45v-3M28 45v-3M38 45v-3" stroke="${c.y}"/>`,
+ cooler:`<path d="M14 40V16M22 40V12M30 40V10M38 40V12M46 40V16" stroke="${c.s}" stroke-width="4"/><circle cx="30" cy="24" r="11" fill="none" stroke="${c.o}" stroke-width="3"/><path d="M30 13v22M19 24h22" stroke="${c.o}"/><rect x="12" y="40" width="40" height="4" fill="${c.y}"/>`,
+ ram:`<rect x="6" y="16" width="52" height="18" rx="2" fill="#14532d" stroke="${c.g}"/><path d="M12 20h8v10h-8zM24 20h8v10h-8zM36 20h8v10h-8zM48 20h7v10h-7z" fill="#0f172a"/><path d="M8 38h20M34 38h22" stroke="${c.y}" stroke-width="3"/>`,
+ ssd:`<rect x="8" y="18" width="48" height="14" rx="2" fill="#1e293b" stroke="${c.b}"/><rect x="14" y="21" width="20" height="8" fill="${c.d}"/><text x="40" y="29" font-size="8" fill="${c.b}" font-weight="bold">SSD</text><path d="M8 25H4M8 29H4" stroke="${c.y}" stroke-width="2"/>`,
+ gpu:`<rect x="4" y="14" width="56" height="22" rx="4" fill="#111827" stroke="${c.o}"/><circle cx="22" cy="25" r="8" fill="none" stroke="${c.o}" stroke-width="3"/><circle cx="44" cy="25" r="8" fill="none" stroke="${c.o}" stroke-width="3"/><path d="M10 40h34" stroke="${c.y}" stroke-width="3"/>`,
+ cable:`<path d="M14 6v18c0 12 16 8 16 18M30 6v14c0 12 16 10 16 22M46 6v10" fill="none" stroke="${c.r}" stroke-width="3"/><path d="M22 6v16c0 12 14 10 14 20" fill="none" stroke="${c.y}" stroke-width="3"/><rect x="10" y="2" width="8" height="7" fill="${c.s}"/><rect x="42" y="2" width="8" height="7" fill="${c.s}"/>`,
+ power:`<rect x="6" y="16" width="34" height="16" rx="2" fill="#f8fafc"/><path d="M12 16v16M20 16v16M28 16v16M36 16v16" stroke="${c.s}"/><path d="M40 20c10 0 12-8 18-8M40 28c10 0 12 8 18 8" fill="none" stroke="${c.y}" stroke-width="3"/>`,
+ battery:`<rect x="8" y="14" width="44" height="22" rx="4" fill="#14532d" stroke="${c.g}"/><rect x="52" y="20" width="5" height="10" fill="${c.g}"/><rect x="12" y="18" width="26" height="14" fill="${c.g}"/><path d="M32 17l-6 9h5l-3 8 9-11h-5z" fill="${c.y}"/>`,
+ cover:`<rect x="8" y="10" width="48" height="30" rx="5" fill="${c.d}" stroke="${c.s}"/><circle cx="14" cy="16" r="2.5" fill="${c.y}"/><circle cx="50" cy="16" r="2.5" fill="${c.y}"/><circle cx="14" cy="34" r="2.5" fill="${c.y}"/><circle cx="50" cy="34" r="2.5" fill="${c.y}"/><path d="M22 25h20" stroke="${c.b}" stroke-width="3"/>`,
+ wifi:`<rect x="16" y="18" width="32" height="24" rx="3" fill="#14532d" stroke="${c.g}"/><path d="M24 14a12 12 0 0 1 16 0M20 8a18 18 0 0 1 24 0" fill="none" stroke="${c.b}" stroke-width="3"/><circle cx="32" cy="30" r="4" fill="${c.y}"/>`,
+ fan:`<circle cx="32" cy="24" r="18" fill="none" stroke="${c.s}" stroke-width="3"/><path d="M32 24c2-10 10-12 12-6-6 2-9 5-12 6zM32 24c10 2 12 10 6 12-2-6-5-9-6-12zM32 24c-2 10-10 12-12 6 6-2 9-5 12-6zM32 24c-10-2-12-10-6-12 2 6 5 9 6 12z" fill="${c.b}"/><circle cx="32" cy="24" r="4" fill="${c.o}"/>`,
+ sim:`<rect x="18" y="6" width="28" height="38" rx="4" fill="${c.y}"/><rect x="25" y="16" width="14" height="16" rx="2" fill="none" stroke="#92400e" stroke-width="2"/><path d="M25 24h14M32 16v16" stroke="#92400e"/>`,
+ heat:`<path d="M14 38l18-18 8 8-18 18z" fill="${c.r}"/><rect x="36" y="8" width="18" height="12" rx="3" fill="${c.s}"/><path d="M44 24c-4 5 4 7 0 12M54 24c-4 5 4 7 0 12" fill="none" stroke="${c.o}" stroke-width="3"/>`,
+ lcd:`<rect x="20" y="4" width="24" height="40" rx="4" fill="#0ea5e9"/><rect x="24" y="9" width="16" height="28" fill="#bae6fd"/><circle cx="32" cy="40" r="2.5" fill="#fff"/><path d="M26 14l10 16" stroke="#fff" stroke-width="2" opacity=".7"/>`,
+ camera:`<rect x="14" y="12" width="36" height="28" rx="5" fill="#111827" stroke="${c.s}"/><circle cx="32" cy="26" r="10" fill="#1e3a5f" stroke="${c.b}" stroke-width="3"/><circle cx="32" cy="26" r="4" fill="${c.b}"/><circle cx="45" cy="17" r="2.5" fill="${c.y}"/>`,
+ seal:`<path d="M20 42V18l12-10 12 10v24z" fill="none" stroke="${c.g}" stroke-width="3"/><path d="M26 42V26h12v16" fill="none" stroke="${c.g}" stroke-width="3"/><path d="M14 42h36" stroke="${c.o}" stroke-width="4"/>`,
+ test:`<circle cx="32" cy="24" r="19" fill="#14532d" stroke="${c.g}" stroke-width="3"/><path d="M21 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+ shield:`<path d="M32 4l20 7v13c0 13-9 20-20 24C21 44 12 37 12 24V11z" fill="${c.d}" stroke="${c.b}" stroke-width="3"/><path d="M22 25l7 7 14-15" fill="none" stroke="${c.g}" stroke-width="4" stroke-linecap="round"/>`,
+ tools:`<path d="M18 42L40 20M36 8l12 12-7 7-12-12z" fill="none" stroke="${c.s}" stroke-width="4"/><circle cx="16" cy="44" r="5" fill="${c.o}"/><path d="M46 34l8 8M50 30l8 8" stroke="${c.y}" stroke-width="4"/>`,
+ pc:`<rect x="18" y="4" width="28" height="42" rx="4" fill="${c.d}" stroke="${c.b}" stroke-width="2"/><circle cx="32" cy="18" r="8" fill="none" stroke="${c.o}" stroke-width="3"/><path d="M24 34h16M24 40h16" stroke="${c.b}" stroke-width="3"/>`,
+ laptop:`<rect x="14" y="8" width="36" height="26" rx="3" fill="#0ea5e9"/><rect x="18" y="12" width="28" height="18" fill="#bae6fd"/><path d="M8 42h48l-5-6H13z" fill="${c.s}"/>`,
+ hp:`<rect x="22" y="3" width="20" height="42" rx="5" fill="#111827" stroke="${c.o}" stroke-width="2"/><rect x="25" y="8" width="14" height="30" fill="#164e7e"/><circle cx="32" cy="41" r="2" fill="${c.o}"/>`
+ };
+ return `<svg viewBox="0 0 64 48" width="${w}" height="${h}" aria-hidden="true">${P[type]||P.test}</svg>`;
+}
+function heroArt(){
+ return `<svg viewBox="0 0 640 460" style="width:100%;height:100%;min-height:340px">
+ <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#164e7e"/><stop offset="1" stop-color="#07111f"/></linearGradient></defs>
+ <rect width="640" height="460" rx="16" fill="url(#hg)"/>
+ ${Array.from({length:9},(_,i)=>`<path d="M0 ${330+i*16} L640 ${300+i*16}" stroke="#1e4a7a" fill="none"/>`).join('')}
+ <g class="floaty"><rect x="70" y="70" width="170" height="280" rx="16" fill="#0d213d" stroke="#38bdf8" stroke-width="3"/>
+ <circle cx="155" cy="150" r="42" fill="none" stroke="#f97316" stroke-width="6"/><path d="M155 108v84M113 150h84" stroke="#f97316" stroke-width="5"/>
+ <rect x="95" y="225" width="120" height="18" rx="6" fill="#22c55e"/><rect x="95" y="258" width="120" height="18" rx="6" fill="#38bdf8"/><rect x="95" y="300" width="70" height="30" rx="6" fill="#facc15"/></g>
+ <g class="floaty" style="animation-delay:.6s"><rect x="280" y="120" width="210" height="140" rx="10" fill="#0ea5e9"/><rect x="294" y="134" width="182" height="112" fill="#bae6fd"/>
+ <path d="M255 300h260l-24-34H279z" fill="#94a3b8"/><rect x="350" y="276" width="70" height="10" rx="5" fill="#475569"/></g>
+ <g class="floaty" style="animation-delay:1.2s"><rect x="520" y="90" width="86" height="180" rx="16" fill="#111827" stroke="#f97316" stroke-width="4"/>
+ <rect x="531" y="108" width="64" height="132" fill="#164e7e"/><circle cx="563" cy="254" r="6" fill="#f97316"/>
+ <path d="M540 130l42 80" stroke="#7dd3fc" stroke-width="4" opacity=".7"/></g>
+ <g font-family="Arial" font-weight="bold" font-size="17" fill="#fff" text-anchor="middle">
+ <text x="155" y="385">PC</text><text x="385" y="340">LAPTOP</text><text x="563" y="300">HP</text></g></svg>`;
+}
+function stageBase(dev){
+ if(dev==='pc')return `<rect x="55" y="45" width="530" height="390" rx="18" fill="rgba(13,33,61,.72)" stroke="#38bdf8" stroke-width="3"/>
+ <path d="M55 95h530" stroke="#1e4a7a"/><circle cx="90" cy="70" r="7" fill="#22c55e"/><circle cx="115" cy="70" r="7" fill="#facc15"/>
+ <text x="320" y="76" text-anchor="middle" fill="#7dd3fc" font-weight="bold" font-size="17">CASING PC — PANEL SAMPING TERBUKA</text>`;
+ if(dev==='laptop')return `<rect x="80" y="55" width="480" height="300" rx="16" fill="rgba(13,33,61,.72)" stroke="#38bdf8" stroke-width="3"/>
+ <path d="M60 400h520l-35-40H95z" fill="#1e3a5f" stroke="#38bdf8"/>
+ <text x="320" y="88" text-anchor="middle" fill="#7dd3fc" font-weight="bold" font-size="17">LAPTOP — COVER BAWAH TERBUKA</text>`;
+ return `<rect x="185" y="30" width="270" height="420" rx="34" fill="rgba(13,33,61,.78)" stroke="#f97316" stroke-width="3"/>
+ <circle cx="320" cy="52" r="6" fill="#38bdf8"/>
+ <text x="320" y="80" text-anchor="middle" fill="#fdba74" font-weight="bold" font-size="16">HP — BACK COVER TERBUKA</text>`;
+}
+
+let devIdx=0,stepIdx=0,score=100,installed=[],trayOrder=[],timer=null,seconds=0,finished=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+function renderStatic(){
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ $('heroTitle').innerHTML=LANG==='id'?'Rakit Sendiri.<br><span class="o">Paham Komponennya.</span>':'Build It Yourself.<br><span class="o">Know Every Part.</span>';
+ $('heroArt').innerHTML=heroArt();
+ $('langId').classList.toggle('on',LANG==='id');$('langEn').classList.toggle('on',LANG==='en');
+ document.documentElement.lang=LANG;
+ $('homeCards').innerHTML=DEVICES.map((d,i)=>`<div class="card">${iconSvg(d.icon,72,54)}
+  <h3>${d.name[LANG]}</h3><p class="muted">${d.sub[LANG]} • ${d.steps.length} ${t('step').toLowerCase()}</p>
+  <button class="btn orange" onclick="pickDev(${i});show('simulasi')">${t('start')}</button></div>`).join('');
+ renderDevTabs();renderSim(false);renderMateri();renderChal();renderQuiz();
+}
+function setLang(l){LANG=l;localStorage.setItem('labRakitLang',l);renderStatic();}
+function renderDevTabs(){
+ $('devTabs').innerHTML=DEVICES.map((d,i)=>`<button class="${i===devIdx?'on':''}" onclick="pickDev(${i})">${iconSvg(d.icon,44,33)} ${d.name[LANG]}<small>${d.sub[LANG]}</small></button>`).join('');
+}
+function pickDev(i){devIdx=i;resetSim();}
+function resetSim(){
+ stepIdx=0;score=100;installed=[];seconds=0;finished=false;
+ trayOrder=shuffle(DEVICES[devIdx].steps.map((_,i)=>i));
+ clearInterval(timer);timer=setInterval(()=>{if(!finished){seconds++;const e=$('hudTime');if(e)e.innerHTML=`⏱ <b>${fmtTime(seconds)}</b>`;}},1000);
+ renderDevTabs();renderSim(true);
+}
+function renderSim(clearFb){
+ const d=DEVICES[devIdx],total=d.steps.length;
+ if(clearFb){$('simFb').className='feedback';$('simFb').innerHTML='';}
+ const slots=installed.map(i=>{const s=d.steps[i];
+  return `<g class="slotpop"><rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="12" fill="rgba(22,163,74,.18)" stroke="#22c55e" stroke-width="2"/>
+  <g transform="translate(${s.x+s.w/2-32},${s.y+s.h/2-24})">${iconSvg(s.icon,64,48)}</g>
+  <text x="${s.x+s.w/2}" y="${s.y+s.h-7}" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="bold">${s.name[LANG]}</text></g>`;}).join('');
+ const cur=finished?null:d.steps[stepIdx];
+ const ghost=cur?`<rect x="${cur.x}" y="${cur.y}" width="${cur.w}" height="${cur.h}" rx="12" fill="none" stroke="#f97316" stroke-width="2.5" stroke-dasharray="8 6">
+  <animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/></rect>
+  <text x="${cur.x+cur.w/2}" y="${cur.y+cur.h/2+6}" text-anchor="middle" fill="#fdba74" font-size="26" font-weight="bold">?</text>`:'';
+ $('stageSvg').innerHTML=`<svg viewBox="0 0 640 480">${stageBase(d.id)}${slots}${ghost}</svg>`;
+ $('hudStep').innerHTML=`🔧 ${t('step')} <b>${Math.min(stepIdx+1,total)}/${total}</b>`;
+ $('hudScore').innerHTML=`⭐ ${t('score')} <b>${score}</b>`;
+ $('hudTime').innerHTML=`⏱ <b>${fmtTime(seconds)}</b>`;
+ $('progBar').style.width=(installed.length/total*100)+'%';
+ if(finished){
+  const stars=score>=90?'★★★':score>=75?'★★☆':'★☆☆';
+  $('stepBadge').textContent=t('done');$('stepTitle').textContent=t('finishTitle')+' '+stars;
+  $('stepDesc').textContent=(LANG==='id'?`Skor akhir ${score} • Waktu ${fmtTime(seconds)}. `:`Final score ${score} • Time ${fmtTime(seconds)}. `)+d.steps[total-1].why[LANG];
+ }else{
+  $('stepBadge').textContent=`${t('step')} ${stepIdx+1} ${t('of')} ${total}`;
+  $('stepTitle').textContent=cur.name[LANG];$('stepDesc').textContent=cur.task[LANG];
+ }
+ $('tray').innerHTML=trayOrder.map(i=>{const s=d.steps[i],done=installed.includes(i);
+  return `<div class="part ${done?'done':''}" id="part-${i}" draggable="${!done}" onclick="pickPart(${i})" ondragstart="event.dataTransfer.setData('text/plain','${i}')">${iconSvg(s.icon)}<div>${s.name[LANG]}</div></div>`;}).join('');
+}
+function fb(kind,msg){const e=$('simFb');e.className='feedback '+kind;e.innerHTML=msg;}
+function pickPart(i){
+ if(finished||installed.includes(i))return;
+ if(i===stepIdx){
+  installed.push(i);const why=DEVICES[devIdx].steps[i].why[LANG];stepIdx++;
+  if(stepIdx>=DEVICES[devIdx].steps.length){finished=true;clearInterval(timer);
+   try{localStorage.setItem('labRakitDone-'+DEVICES[devIdx].id,score);}catch(e){}
+   renderSim(true);fb('ok',`🎉 <b>${t('finishTitle')}</b> ${why}<br><br><button class="btn green" onclick="resetSim()">${t('again')}</button>
+   <button class="btn orange" onclick="pickDev(${(devIdx+1)%DEVICES.length})">${t('nextDev')}</button>`);
+  }else{renderSim(true);fb('ok','✅ <b>'+t('correct')+'</b> '+why);}
+ }else{
+  score=Math.max(0,score-5);renderSim(true);fb('bad','❌ '+t('wrong'));
+  const el=$('part-'+i);if(el)el.classList.add('shake');
+ }
+}
+function useHint(){if(finished)return;score=Math.max(0,score-2);renderSim(true);fb('info','💡 '+DEVICES[devIdx].steps[stepIdx].hint[LANG]);}
+document.addEventListener('DOMContentLoaded',()=>{
+ const st=$('stageBox');
+ st.addEventListener('dragover',e=>e.preventDefault());
+ st.addEventListener('drop',e=>{e.preventDefault();const i=parseInt(e.dataTransfer.getData('text/plain'));if(!isNaN(i))pickPart(i);});
+ renderStatic();resetSim();
+});
+
+function renderMateri(){
+ $('matGrid').innerHTML=MATERI.map((m,i)=>`<div class="card">${iconSvg(m.icon,64,48)}
+ <div><span class="badge">${m.cat[LANG]}</span></div><h3>${m.title[LANG]}</h3><p class="muted">${m.desc[LANG]}</p>
+ <button class="btn orange" onclick="openMat(${i})">${t('readMat')}</button></div>`).join('');
+ $('matDetail').style.display='none';
+}
+function openMat(i){const m=MATERI[i],e=$('matDetail');e.style.display='block';
+ e.innerHTML=`${iconSvg(m.icon,72,54)}<h3>${m.title[LANG]}</h3><p class="muted">${m.body[LANG]}</p>`;
+ e.scrollIntoView({behavior:'smooth',block:'center'});}
+
+let chalDone={};
+function renderChal(){
+ $('chalGrid').innerHTML=CHALLENGES.map((c,i)=>`<div class="card">${iconSvg(c.icon,64,48)}
+ <h3>${c.title[LANG]}</h3><p class="muted">${c.desc[LANG]}</p>
+ <button class="btn orange" onclick="openChal(${i})">${t('startChal')}${chalDone[i]?' ✓':''}</button></div>`).join('');
+ $('chalStage').style.display='none';
+}
+function openChal(i){const c=CHALLENGES[i],e=$('chalStage');e.style.display='block';
+ e.innerHTML=`<h3>${c.title[LANG]}</h3><p class="muted">${c.desc[LANG]}</p>
+ <div class="choices">${c.choices.map((ch,j)=>`<button class="choice" id="ch-${i}-${j}" onclick="answerChal(${i},${j})">${'ABC'[j]}. ${ch.t[LANG]}</button>`).join('')}</div>
+ <div class="feedback" id="chalFb"></div>`;
+ e.scrollIntoView({behavior:'smooth',block:'center'});}
+function answerChal(i,j){const c=CHALLENGES[i],ch=c.choices[j];
+ c.choices.forEach((x,k)=>{const b=$('ch-'+i+'-'+k);b.disabled=true;if(x.ok)b.classList.add('right');else if(k===j)b.classList.add('wrong');});
+ const e=$('chalFb');e.className='feedback '+(ch.ok?'ok':'bad');
+ e.innerHTML=(ch.ok?'✅ <b>'+t('correct')+'</b> ':'❌ <b>'+t('notQuite')+'</b> ')+ch.why[LANG];
+ if(ch.ok){chalDone[i]=true;setTimeout(renderChalKeep,1200);}
+}
+function renderChalKeep(){const st=$('chalStage').innerHTML,vis=$('chalStage').style.display;renderChal();$('chalStage').innerHTML=st;$('chalStage').style.display=vis;}
+
+let quizIdx=0,quizScore=0,quizAnswered=false;
+function renderQuiz(){quizIdx=0;quizScore=0;$('certBox').style.display='none';showQuizQ();}
+function showQuizQ(){
+ const box=$('quizBox');
+ if(quizIdx>=QUIZ.length){
+  const pass=quizScore>=70;
+  box.innerHTML=`<h3>${t('quizDone')}</h3><p class="muted">${t('yourScore')}: <b style="font-size:30px;color:#f97316">${quizScore}</b> / 100</p>
+  ${pass?`<label>${t('nameLabel')}</label><input id="certName" placeholder="${t('namePh')}">
+  <div class="row"><button class="btn orange" onclick="makeCert()">${t('makeCert')}</button>
+  <button class="btn" onclick="renderQuiz()">${t('retryQuiz')}</button></div>`
+  :`<p class="muted">${t('failQuiz')}</p><button class="btn orange" onclick="renderQuiz()">${t('retryQuiz')}</button>`}`;
+  return;
+ }
+ quizAnswered=false;const q=QUIZ[quizIdx];
+ box.innerHTML=`<span class="badge">${t('quiz')} ${quizIdx+1} ${t('of')} ${QUIZ.length}</span>
+ <h3>${q.q[LANG]}</h3><div class="choices">${q.a.map((a,j)=>`<button class="choice" id="qz-${j}" onclick="answerQuiz(${j})">${'ABC'[j]}. ${a[LANG]}</button>`).join('')}</div>
+ <div class="feedback" id="quizFb"></div>`;
+}
+function answerQuiz(j){
+ if(quizAnswered)return;quizAnswered=true;const q=QUIZ[quizIdx],ok=j===q.ok;
+ if(ok)quizScore+=10;
+ q.a.forEach((_,k)=>{const b=$('qz-'+k);b.disabled=true;if(k===q.ok)b.classList.add('right');else if(k===j)b.classList.add('wrong');});
+ const e=$('quizFb');e.className='feedback '+(ok?'ok':'bad');
+ e.innerHTML=(ok?'✅ <b>'+t('correct')+'</b>':'❌ <b>'+t('notQuite')+'</b>')+
+ `<br><br><button class="btn orange" onclick="quizIdx++;showQuizQ()">${quizIdx+1>=QUIZ.length?t('quizDone'):'→'}</button>`;
+}
+function makeCert(){
+ const name=($('certName').value||'').trim();
+ if(!name){alert(t('needName'));return;}
+ const code='RAKIT-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const e=$('certBox');e.style.display='block';
+ e.innerHTML=`<div class="cert"><div class="badge">LAB PERAKITAN — cakbudi.my.id</div>
+ <h2 style="margin:16px 0 6px">${t('certTitle')}</h2><p class="muted">${LANG==='id'?'Diberikan kepada':'Awarded to'}</p>
+ <h1 style="font-size:34px">${name.replace(/</g,'&lt;')}</h1>
+ <p class="muted">${t('certBody')} <b>${quizScore}</b>.</p>
+ <p>${t('certCode')}<br><span class="code">${code}</span></p>
+ <p class="muted">Budi Santosa, S.T. — Guru Informatika SMK Negeri 12 Surabaya</p>
+ <button class="btn orange" onclick="window.print()">${t('print')}</button></div>`;
+ e.scrollIntoView({behavior:'smooth'});
+}
+</script></body></html>
